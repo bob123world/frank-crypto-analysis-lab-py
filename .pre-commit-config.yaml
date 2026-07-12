@@ -1,0 +1,41 @@
+# Pre-commit: quick local checks before code leaves your machine.
+# Install: uv run pre-commit install -t pre-commit -t pre-push
+
+minimum_pre_commit_version: "3.5.0"
+repos:
+  # --- Core hygiene
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-toml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  # --- Lint + format (Ruff replaces black & isort)
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.0
+    hooks:
+      - id: ruff
+        args: ["--fix"]   # safe autofixes locally (includes import sorting)
+      - id: ruff-format
+
+  # --- Local hooks that use your uv env
+  - repo: local
+    hooks:
+      # Type checking (fast) at commit time
+      - id: pyright
+        name: pyright
+        entry: uv run pyright
+        language: system
+        pass_filenames: false
+        types: [python]
+        stages: [pre-commit]
+
+      # Run tests before pushing (can be toggled per dev)
+      - id: pytest-pre-push
+        name: pytest (pre-push)
+        entry: uv run pytest -q
+        language: system
+        pass_filenames: false
+        stages: [pre-push]

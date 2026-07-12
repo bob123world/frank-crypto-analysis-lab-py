@@ -1,0 +1,64 @@
+name: Docs (Mermaid diagrams) → commit to /docs
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write  # needed to commit docs back
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-actions[bot]'  # avoid loops
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: true
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "20"
+
+      - name: Install mermaid-cli
+        run: npm i -g @mermaid-js/mermaid-cli
+
+      - name: Render Mermaid diagrams → SVG
+        run: |
+          mkdir -p docs/assets/diagrams
+          shopt -s nullglob globstar
+          for f in docs/diagrams/**/*.mmd; do
+            base=$(basename "$f" .mmd)
+            mmdc --input "$f" --output "docs/assets/diagrams/${base}.svg" --scale 1
+            echo "Rendered $f -> docs/assets/diagrams/${base}.svg"
+          done
+
+      - name: Build a simple docs index
+        run: |
+          mkdir -p docs
+          cat > docs/index.md << 'EOF'
+          # Project Docs
+
+          - [Diagrams](./assets/diagrams/)
+          EOF
+          {
+            echo -e "\n## Diagrams\n"
+            for svg in docs/assets/diagrams/*.svg; do
+              name=$(basename "$svg")
+              echo "- [$name](assets/diagrams/$name)"
+            done
+          } >> docs/index.md
+
+      - name: Commit updated docs (skip CI)
+        run: |
+          if ! git diff --quiet docs; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add docs
+            git commit -m "docs: refresh Mermaid diagrams [skip ci]"
+            git push
+          else
+            echo "No changes in docs/"
+          fi

@@ -1,0 +1,47 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "uv: sync (dev)",
+      "type": "shell",
+      "command": "uv sync --dev",
+      "problemMatcher": []
+    },
+    {
+      "label": "app: help",
+      "type": "shell",
+      "command": "uv run app --help",
+      "problemMatcher": []
+    },
+    {
+      "label": "tests",
+      "type": "shell",
+      "command": "uv run pytest -q",
+      "problemMatcher": []
+    },
+    {
+      "label": "lint",
+      "type": "shell",
+      "command": "uv run ruff check .",
+      "problemMatcher": []
+    },
+    {
+      "label": "format",
+      "type": "shell",
+      "command": "uv run ruff format .",
+      "problemMatcher": []
+    },
+    {
+      "label": "fix",
+      "type": "shell",
+      "command": "uv run ruff check --fix .",
+      "problemMatcher": []
+    },
+    {
+      "label": "type-check",
+      "type": "shell",
+      "command": "uv run pyright",
+      "problemMatcher": []
+    }
+  ]
+}

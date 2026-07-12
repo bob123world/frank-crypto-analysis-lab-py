@@ -1,0 +1,26 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Debug the package entrypoint: python -m app
+      "name": "Debug: python -m app",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "app",
+      "args": ["--help"],
+      "justMyCode": true,
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      // Debug a specific Typer command by calling your function directly
+      // (useful when 'app' console script is involved)
+      "name": "Debug: call app.cli:main()",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/app/cli.py",
+      "args": ["run-cleanup", "${workspaceFolder}/tmp", "--days", "7", "--dry-run"],
+      "justMyCode": true,
+      "envFile": "${workspaceFolder}/.env"
+    }
+  ]
+}

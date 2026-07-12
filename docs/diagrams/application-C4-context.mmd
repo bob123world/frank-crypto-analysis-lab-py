@@ -1,0 +1,15 @@
+---
+title: Template CLI context
+diagram_type: C4-context
+---
+%% Mermaid context diagram describing primary relationships
+graph TD
+    user([CLI Operator]) -->|invokes| cli[Typer-based CLI]
+    cli -->|configures| config[Settings pydantic]
+    cli -->|delegates commands| backup[Backup module]
+    cli -->|delegates commands| cleanup[Cleanup module]
+    cli -->|delegates commands| scaffold[Scaffold module]
+    backup -->|copies files via| filesystem[File system]
+    cleanup -->|deletes files in| filesystem
+    scaffold -->|creates structure on| filesystem
+    cli -->|emits structured logs| logging[JSON logger]

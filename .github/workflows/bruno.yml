@@ -1,0 +1,30 @@
+name: API tests (Bruno)
+
+# Network-touching API checks — deliberately separate from CI/pytest.
+# Manual trigger + a weekly run against staging. Never runs against prod.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"  # Mondays 06:00 UTC
+
+jobs:
+  bruno:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "20"
+
+      - name: Install Bruno CLI
+        run: npm i -g @usebruno/cli
+
+      - name: Run Bruno collection (staging)
+        working-directory: bruno
+        env:
+          # Provided via repo/environment secrets; consumed as {{process.env.*}}.
+          API_TOKEN: ${{ secrets.API_TOKEN }}
+          APP_USER_AGENT: python-automation-template/0.1
+        run: bru run --env staging

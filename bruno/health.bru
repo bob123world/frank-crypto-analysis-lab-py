@@ -1,0 +1,23 @@
+meta {
+  name: Health
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/health
+  body: none
+  auth: none
+}
+
+headers {
+  User-Agent: {{user_agent}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Basic liveness check against the configured environment's base_url.
+}

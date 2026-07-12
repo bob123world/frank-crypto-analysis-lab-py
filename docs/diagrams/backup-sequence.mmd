@@ -1,0 +1,15 @@
+---
+title: Backup command flow
+diagram_type: sequence
+---
+sequenceDiagram
+    participant U as CLI Operator
+    participant CLI as Typer CLI
+    participant Backup as app.backup
+    participant FS as File system
+    U->>CLI: typer run-backup
+    CLI->>Backup: backup(source, dest, include_hidden, dry_run)
+    Backup->>FS: copy_tree(src, dst)
+    FS-->>Backup: (source_file, target_file)
+    Backup-->>CLI: Logging updates
+    CLI-->>U: Completion message

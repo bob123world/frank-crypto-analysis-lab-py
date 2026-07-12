@@ -1,0 +1,29 @@
+meta {
+  name: Fetch example (mirrors net.py:fetch)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base_url}}/
+  body: none
+  auth: none
+}
+
+headers {
+  User-Agent: {{user_agent}}
+  ~Authorization: Bearer {{process.env.API_TOKEN}}
+}
+
+assert {
+  res.status: lt 400
+}
+
+docs {
+  Mirrors `src/app/net.py:fetch()`: a GET that sends the configured
+  User-Agent, follows redirects, and treats any status >= 400 as a failure.
+
+  The Authorization header is disabled (leading `~`). Enable it for APIs that
+  need a token, then put the token in `bruno/.env` as API_TOKEN — it is read
+  here via {{process.env.API_TOKEN}} and never committed.
+}

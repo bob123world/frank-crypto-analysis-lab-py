@@ -1,0 +1,155 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  # --- Step 2: Auto-fix (same workflow, no external auto-commit action) ---
+  autofix:
+    name: Autofix (format & lint)
+    runs-on: ubuntu-latest
+    # Only autofix PRs from the same repo (skips forks)
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+
+    permissions:
+      contents: write  # needed to push back to the PR branch
+
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+
+      - name: Install uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+
+      - name: Add uv to PATH
+        shell: bash
+        run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Cache uv
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cache/uv
+          key: uv-${{ runner.os }}-autofix-${{ hashFiles('uv.lock') }}
+          restore-keys: |
+            uv-${{ runner.os }}-
+
+      - name: Sync deps (group=dev)
+        run: uv sync --group dev
+
+      - name: Run formatter & quick fixes (ruff)
+        run: |
+          set -eux
+          uv run ruff check . --fix
+          uv run ruff format .
+
+      - name: Commit & push if changed
+        shell: bash
+        run: |
+          set -eux
+          git config --global user.name  "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            # Add [skip ci] to avoid re-triggering an endless loop
+            git commit -m "chore: auto-format & lint fixes (ruff) [skip ci]"
+            # Push back to the PR branch
+            git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
+            echo "Pushed autofixes to PR branch."
+          else
+            echo "No changes to commit."
+          fi
+
+  # --- Steps 1 & 5: Lint/format checks + tests (matrix) ---
+  test-lint:
+    name: Lint & Test
+    runs-on: ubuntu-latest
+    needs: [autofix]  # ensure autofix runs first (when it exists)
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.14']
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+
+      - name: Add uv to PATH
+        shell: bash
+        run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Cache uv
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('uv.lock') }}
+          restore-keys: |
+            uv-${{ runner.os }}-${{ matrix.python-version }}-
+            uv-${{ runner.os }}-
+
+      - name: Sync deps (group=dev)
+        run: uv sync --group dev
+
+      - name: Show env
+        run: |
+          uv --version
+          uv run python -V
+          uv tree --frozen
+
+      # Lint & format checks (fail if not clean)
+      - name: Ruff (lint)
+        run: uv run ruff check .
+
+      - name: Ruff (format check)
+        run: uv run ruff format --check .
+
+  # --- Security: dependency audit + static analysis ---
+  security:
+    name: Security scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+
+      - name: Install uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+
+      - name: Add uv to PATH
+        shell: bash
+        run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Sync deps (group=dev)
+        run: uv sync --group dev
+
+      - name: Bandit (static security analysis)
+        run: uv run bandit -r src
+
+      - name: pip-audit (dependency vulnerabilities)
+        run: uv run pip-audit

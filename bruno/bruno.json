@@ -1,0 +1,10 @@
+{
+  "version": "1",
+  "name": "frank-tpl-cli-py",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git",
+    ".env"
+  ]
+}

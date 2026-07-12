@@ -1,0 +1,81 @@
+# ---------- AI Coding Agent Policy ----------
+language: python
+python:
+  version: "3.14"
+  style:
+    formatter: ruff
+    linter: ruff
+    max_line_length: 120
+    max_cyclomatic_complexity: 10
+  typing:
+    mypy: strict
+    forbid_type_ignore_without_comment: true
+
+tests:
+  framework: pytest
+  coverage_min_total: 0.80
+  require_tests_for_changed_code: true
+  fail_on_network_in_tests: true
+
+docs:
+  docstring_style: google
+  require_public_api_docstrings: true
+  mkdocs:
+    build_on_ci: true
+    paths:
+      index: docs/index.md
+      reference: docs/reference.md
+
+mermaid:
+  source_glob: "docs/diagrams/*.mmd"
+  output_dir: "docs/assets/diagrams"
+  conventions:
+    naming: ["C4-context", "C4-container", "sequence", "state"]
+    header_metadata: true
+  update_required: true
+  fail_if_outdated: true
+
+security:
+  secrets_in_code_forbidden: true
+  scanners:
+    bandit: high
+    pip_audit: high
+  pii_logging_forbidden: true
+
+dependencies:
+  pin_strategy: compatible
+  require_justification_on_add: true
+
+observability:
+  logging_format: json
+  redact_secrets: true
+
+git:
+  conventional_commits: true
+  pr_max_lines: 400
+  require_changelog: true
+  require_adr_for_arch_changes: true
+  labels:
+    missing-docs: "needs/docs"
+    missing-diagrams: "needs/diagrams"
+
+ci:
+  jobs_required:
+    - lint
+    - typecheck
+    - test
+    - coverage
+    - docs
+    - diagrams_freshness
+    - security_scan
+
+ai:
+  enforce_idempotency: true
+  allow_file_creation:
+    - "src/**"
+    - "tests/**"
+    - "docs/**"
+    - "scripts/**"
+  disallow_changes:
+    - ".github/workflows/**"   # unless task explicitly mentions CI
+  require_workplan_in_pr: true
