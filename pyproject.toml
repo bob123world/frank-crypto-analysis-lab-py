@@ -6,8 +6,8 @@ readme = "README.md"
 requires-python = ">=3.14"
 authors = [{ name = "Michael Deboeure" }]
 dependencies = [
-  "typer>=0.26.7",
-  "pydantic-settings>=2.14.1",
+  "typer>=0.26.8",
+  "pydantic-settings>=2.14.2",
   "rich>=15.0.0",
   "httpx>=0.28.1", # robust retries
   "tenacity>=9.1.4",
@@ -20,9 +20,9 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-  "pytest>=9.0.3",
-  "ruff>=0.15.17",     # lint + format (replaces black & isort)
-  "pyright>=1.1.410",  # type checking
+  "pytest>=9.1.1",
+  "ruff>=0.15.21",     # lint + format (replaces black & isort)
+  "pyright>=1.1.411",  # type checking
   "bandit>=1.9.4",     # security linter (see .aicode.yml)
   "pip-audit>=2.10.1", # dependency vulnerability audit
   "pre-commit>=4.6.0",
