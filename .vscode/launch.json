@@ -18,7 +18,7 @@
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/src/app/cli.py",
-      "args": ["run-cleanup", "${workspaceFolder}/tmp", "--days", "7", "--dry-run"],
+      "args": ["backtest", "ema-cross", "--no-report"],
       "justMyCode": true,
       "envFile": "${workspaceFolder}/.env"
     }

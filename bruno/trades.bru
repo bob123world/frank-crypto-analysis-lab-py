@@ -1,0 +1,32 @@
+meta {
+  name: Trades page
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base_url}}/0/public/Trades?pair={{pair}}&since=0
+  body: none
+  auth: none
+}
+
+params:query {
+  pair: {{pair}}
+  since: 0
+}
+
+headers {
+  User-Agent: {{user_agent}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.error: length 0
+  res.body.result.last: isDefined
+}
+
+docs {
+  Mirrors `kraken.get_trades()` / `iter_trades()`. Returns up to 1000 trades from
+  the `since` cursor (nanoseconds); the returned `last` value is the cursor for
+  the next page. `since=0` returns the pair's very first trades.
+}

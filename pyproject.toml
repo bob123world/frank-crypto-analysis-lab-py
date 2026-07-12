@@ -1,7 +1,7 @@
 [project]
-name = "frank-tpl-cli-py"
+name = "frank-crypto-analysis-lab-py"
 version = "0.1.0"
-description = "Template for local/server automations, scraping, and orchestration."
+description = "Crypto analysis lab: Kraken market data, trading signals, and polars-powered backtesting/optimization."
 readme = "README.md"
 requires-python = ">=3.14"
 authors = [{ name = "Michael Deboeure" }]
@@ -9,8 +9,13 @@ dependencies = [
   "typer>=0.26.7",
   "pydantic-settings>=2.14.1",
   "rich>=15.0.0",
-  "httpx>=0.28.1",
-  "tenacity>=9.1.4"            # robust retries
+  "httpx>=0.28.1", # robust retries
+  "tenacity>=9.1.4",
+  "polars>=1.42.1",
+  "numpy>=2.5.1",
+  "plotly>=6.9.0",
+  "optuna>=4.9.0",
+  "tzdata>=2026.3",
 ]
 
 [dependency-groups]
@@ -28,6 +33,11 @@ package = true
 
 [project.scripts]
 app = "app.cli:app"           # enables `app ...` on your PATH
+
+[project.optional-dependencies]
+talib = [
+    "ta-lib>=0.7.0",
+]
 
 [tool.ruff]
 line-length = 120
@@ -52,3 +62,5 @@ extend-immutable-calls = ["typer.Argument", "typer.Option"]
 [tool.pyright]
 typeCheckingMode = "basic"
 pythonVersion = "3.14"
+venvPath = "."
+venv = ".venv"

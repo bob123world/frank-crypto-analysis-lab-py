@@ -43,7 +43,7 @@ api-test:
 	cd bruno && npx --yes @usebruno/cli run --env local
 
 docker-build:
-	docker build -t python-automation-template:latest .
+	docker build -t frank-crypto-analysis-lab:latest .
 
 docker-run:
-	docker run --rm -it -v $(PWD):/app python-automation-template:latest uv run app --help
+	docker run --rm -it -v $(PWD):/app frank-crypto-analysis-lab:latest uv run app --help

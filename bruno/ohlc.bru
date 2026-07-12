@@ -1,0 +1,32 @@
+meta {
+  name: OHLC candles
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base_url}}/0/public/OHLC?pair={{pair}}&interval={{interval}}
+  body: none
+  auth: none
+}
+
+params:query {
+  pair: {{pair}}
+  interval: {{interval}}
+}
+
+headers {
+  User-Agent: {{user_agent}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.error: length 0
+  res.body.result.last: isDefined
+}
+
+docs {
+  Mirrors `kraken.get_ohlc()`. Returns up to the 720 most recent candles for the
+  pair/interval; each row is [time, open, high, low, close, vwap, volume, count].
+  Deep history comes from the Trades endpoint or Kraken's bulk CSV downloads.
+}

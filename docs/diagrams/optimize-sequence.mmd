@@ -1,0 +1,27 @@
+---
+title: Optimize command flow
+diagram_type: sequence
+---
+sequenceDiagram
+    actor A as Analyst
+    participant CLI as cli.py (optimize)
+    participant DS as datasets.py
+    participant OPT as optimize.py
+    participant BT as backtest.py
+    participant REP as report.py
+
+    A->>CLI: app optimize ema-cross --set xbtusd-60m-backtest
+    CLI->>DS: get + load in-sample dataset
+    DS-->>CLI: polars OHLC frame
+    CLI->>OPT: grid_search / optuna_search
+    loop each parameter combination
+        OPT->>BT: run(frame, strategy, params)
+        BT-->>OPT: metrics (sharpe, return, drawdown, ...)
+    end
+    OPT-->>CLI: results sorted by metric
+    CLI->>OPT: evaluate_on_sets(top-N, validation + downtrend)
+    OPT->>BT: re-run winners per dataset
+    BT-->>OPT: out-of-sample metrics
+    OPT-->>CLI: robustness table
+    CLI->>REP: optimization_report(...)
+    REP-->>A: HTML report opened in browser

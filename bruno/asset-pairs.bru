@@ -1,0 +1,26 @@
+meta {
+  name: Asset pairs
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{base_url}}/0/public/AssetPairs
+  body: none
+  auth: none
+}
+
+headers {
+  User-Agent: {{user_agent}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.error: length 0
+}
+
+docs {
+  Mirrors `kraken.list_asset_pairs()` (the `app pairs` command). Keys of `result`
+  are Kraken's internal pair names (e.g. XXBTZUSD); each entry carries the
+  human-friendly `altname` (XBTUSD) accepted by the other endpoints.
+}

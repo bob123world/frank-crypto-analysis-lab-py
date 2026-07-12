@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "name": "frank-tpl-cli-py",
+  "name": "frank-crypto-analysis-lab-py",
   "type": "collection",
   "ignore": [
     "node_modules",

@@ -12,7 +12,7 @@ Follow the project's "Adding a new command" recipe in @AGENTS.md:
    config is needed, add fields there and to `.env.example`.
 2. Add a `@app.command()` wrapper in `src/app/cli.py` that parses options/arguments with
    `typer.Option` / `typer.Argument` and delegates to that function. Match the style of the
-   existing commands (`run_backup`, `run_cleanup`, `init_folder`).
+   existing commands (`fetch`, `run_backtest`, `make_sets`).
 3. Add a pytest test under `tests/` covering the happy path and at least one edge case.
 4. Run `uv run ruff check --fix . && uv run ruff format . && uv run pyright && uv run pytest -q`
    and fix anything that fails.

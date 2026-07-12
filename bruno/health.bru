@@ -1,11 +1,11 @@
 meta {
-  name: Health
+  name: Server time (health)
   type: http
   seq: 1
 }
 
 get {
-  url: {{base_url}}/health
+  url: {{base_url}}/0/public/Time
   body: none
   auth: none
 }
@@ -16,8 +16,12 @@ headers {
 
 assert {
   res.status: eq 200
+  res.body.error: length 0
+  res.body.result.unixtime: gt 0
 }
 
 docs {
-  Basic liveness check against the configured environment's base_url.
+  Liveness check against Kraken's public API — mirrors `kraken.get_server_time()`.
+  Kraken wraps every response in an {error: [], result: {...}} envelope; an empty
+  error array means success even when HTTP status is 200.
 }

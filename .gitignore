@@ -212,3 +212,7 @@ __marimo__/
 
 # Bruno — collection (.bru) files are committed; local secrets are not
 bruno/.env
+
+# Crypto analysis lab — local market data and generated reports
+data/
+reports/
