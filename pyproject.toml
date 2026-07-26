@@ -6,12 +6,12 @@ readme = "README.md"
 requires-python = ">=3.14"
 authors = [{ name = "Michael Deboeure" }]
 dependencies = [
-  "typer>=0.26.7",
-  "pydantic-settings>=2.14.1",
+  "typer>=0.27.0",
+  "pydantic-settings>=2.14.2",
   "rich>=15.0.0",
   "httpx>=0.28.1", # robust retries
   "tenacity>=9.1.4",
-  "polars>=1.42.1",
+  "polars>=1.43.0",
   "numpy>=2.5.1",
   "plotly>=6.9.0",
   "optuna>=4.9.0",
@@ -20,12 +20,12 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-  "pytest>=9.0.3",
-  "ruff>=0.15.17",     # lint + format (replaces black & isort)
-  "pyright>=1.1.410",  # type checking
+  "pytest>=9.1.1",
+  "ruff>=0.16.0",     # lint + format (replaces black & isort)
+  "pyright>=1.1.411",  # type checking
   "bandit>=1.9.4",     # security linter (see .aicode.yml)
   "pip-audit>=2.10.1", # dependency vulnerability audit
-  "pre-commit>=4.6.0",
+  "pre-commit>=4.6.1",
 ]
 
 [tool.uv]
@@ -36,7 +36,7 @@ app = "app.cli:app"           # enables `app ...` on your PATH
 
 [project.optional-dependencies]
 talib = [
-    "ta-lib>=0.7.0",
+    "ta-lib>=0.7.1",
 ]
 
 [tool.ruff]
